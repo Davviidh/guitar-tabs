@@ -1,0 +1,4 @@
+clip_id,session,date,guitar,tuning,bpm,description
+clip01,s01,2026-10-22,acoustic,standard,60,open strings
+clip02,s01,2026-10-22,acoustic,standard,60,C major open position
+clip03,s01,2026-10-22,acoustic,standard,60,C major 8th position
