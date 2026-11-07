@@ -27,7 +27,6 @@ def pixel_to_position(px, py, M):
     top = NUT_INSET * (1 - x / WIDTH)                 # taper: edges move in toward the nut
     bottom = HEIGHT - top
     rel = (y - top) / (bottom - top)                  # 0 = top edge, 1 = bottom edge
-    print("  x =", round(float(x)), " rel =", round(float(rel), 2))
     if not (-0.25 <= rel <= 1.25):                      # small margin: outer strings sit on the edges
         return None
     t = (rel - STRING_6) / (STRING_1 - STRING_6)      # 0 at string 6, 1 at string 1
