@@ -1,4 +1,16 @@
 clip_id,session,date,guitar,tuning,bpm,description
-clip01,s01,2026-10-22,acoustic,standard,60,open strings
-clip02,s01,2026-10-22,acoustic,standard,60,C major open position
-clip03,s01,2026-10-22,acoustic,standard,60,C major 8th position
+clip01,s01,2026-10-12,acoustic,standard,60,open strings
+clip02,s01,2026-10-12,acoustic,standard,60,C major open position
+clip03,s01,2026-10-12,acoustic,standard,60,C major 8th position
+clip04,s02,2026-11-07,acoustic,standard,60,chromatic string 6
+clip05,s02,2026-11-07,acoustic,standard,60,chromatic string 5
+clip06,s02,2026-11-07,acoustic,standard,60,chromatic string 4
+clip07,s02,2026-11-07,acoustic,standard,60,chromatic string 3
+clip08,s02,2026-11-07,acoustic,standard,60,chromatic string 2
+clip09,s02,2026-11-07,acoustic,standard,60,chromatic string 1
+clip10,s02,2026-11-07,acoustic,standard,60,G major position 2
+clip11,s02,2026-11-07,acoustic,standard,60,A minor pentatonic position 5
+clip12,s02,2026-11-07,acoustic,standard,60,C major position 8
+clip13,s02,2026-11-07,acoustic,standard,60,C major high position 5
+clip14,s02,2026-11-07,acoustic,standard,60,unisons
+clip15,s02,2026-11-07,acoustic,standard,60,position shifts

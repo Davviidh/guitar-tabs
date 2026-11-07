@@ -25,9 +25,7 @@ def detect_notes(wav_path, onset_threshold=0.5, frame_threshold=0.3):
     return sorted(notes, key=lambda n: n["start"])
 
 
-def clean_notes(notes, min_amp=0.4, group_window=0.05):
-    """Remove weak notes, then keep only the strongest note in each group
-    of notes that start within `group_window` seconds of each other."""
+def clean_notes(notes, min_amp=0.4, group_window=0.05, repeat_window=0):
     strong = [n for n in notes if n["amp"] >= min_amp]
 
     cleaned = []
@@ -37,4 +35,11 @@ def clean_notes(notes, min_amp=0.4, group_window=0.05):
                 cleaned[-1] = n
         else:
             cleaned.append(n)
-    return cleaned
+
+    result = []
+    for n in cleaned:
+        same = [m for m in result if m["pitch"] == n["pitch"]]
+        if same and n["start"] - same[-1]["start"] < repeat_window:
+            continue
+        result.append(n)
+    return result
