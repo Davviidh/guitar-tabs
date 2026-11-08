@@ -79,7 +79,8 @@ def candidate_accuracy(model, ds, device):
     return correct / total, total
 
 
-def train(train_sessions, test_sessions, epochs=10, train_clips=None, test_clips=None):
+def train(train_sessions, test_sessions, epochs=10, train_clips=None, test_clips=None, seed=0):
+    torch.manual_seed(seed)
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     train_loader = DataLoader(FretDataset(train_sessions, AUGMENT, train_clips), batch_size=16, shuffle=True)
     test_loader = DataLoader(FretDataset(test_sessions, BASIC, test_clips), batch_size=16)
@@ -104,7 +105,9 @@ def train(train_sessions, test_sessions, epochs=10, train_clips=None, test_clips
     acc, n = candidate_accuracy(model, test_loader.dataset, device)
     print(f"candidate accuracy: {acc:.2f} on {n} images")
     torch.save(model.state_dict(), "models/fret_cnn.pt")
-    return model
+    return acc
 
 if __name__ == "__main__":
-    train(["s02"], ["s01"])
+    for train_sets in (["s02"], ["s02", "yt1"]):
+        scores = [train(train_sets, ["s01"], seed=s) for s in range(3)]
+        print(train_sets, [round(x, 2) for x in scores], "mean", round(sum(scores) / 3, 2))

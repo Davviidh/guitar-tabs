@@ -36,14 +36,23 @@ def main():
     clips = pd.read_csv("data/clips.csv")
     rows = []
     for clip_id, session in zip(clips["clip_id"], clips["session"]):
-        expected = load_positions(f"data/labels/{clip_id}.csv")
-        notes = clean_notes(detect_notes(f"data/audio/{clip_id}.wav"), repeat_window=1.5)
+        labels = pd.read_csv(f"data/labels/{clip_id}.csv")
+        if "time" in labels.columns:
+            # hand-timed labels (lesson video): times come from the file, no audio
+            pairs = [((int(r.string), int(r.fret)), {"start": float(r.time)})
+                     for r in labels.itertuples()]
+            offsets = (0.0, 0.1)
+        else:
+            expected = load_positions(f"data/labels/{clip_id}.csv")
+            notes = clean_notes(detect_notes(f"data/audio/{clip_id}.wav"), repeat_window=1.5)
+            pairs = matched_notes(expected, notes)
+            offsets = OFFSETS
         M = load_homography(clip_id)
         cap = cv2.VideoCapture(f"data/raw/{clip_id}.mp4")
-        for k, ((string, fret), note) in enumerate(matched_notes(expected, notes)):
+        for k, ((string, fret), note) in enumerate(pairs):
             if fret == 0:
-                continue          # open string: nothing on the fretboard shows which string
-            for j, dt in enumerate(OFFSETS):
+                continue
+            for j, dt in enumerate(offsets):
                 frame = frame_at(cap, note["start"] + dt)
                 if frame is None:
                     continue
