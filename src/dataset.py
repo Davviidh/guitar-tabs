@@ -59,7 +59,7 @@ def main():
                 name = f"{clip_id}_n{k:02d}_{j}.png"
                 cv2.imwrite(f"{OUT_DIR}/images/{name}", flatten(frame, M))
                 rows.append({"image": name, "clip": clip_id, "session": session,
-                             "note": f"{clip_id}_n{k:02d}", "string": string, "fret": fret})
+                             "note": f"{clip_id}_n{k:02d}", "string": string, "fret": fret, "time": note["start"] + dt})
     df = pd.DataFrame(rows)
     df.to_csv(f"{OUT_DIR}/labels.csv", index=False)
     print(df.groupby("clip").size())

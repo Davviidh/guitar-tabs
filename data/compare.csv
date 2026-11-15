@@ -1,0 +1,14 @@
+note,clip,string,fret,lowest,mediapipe,cnn0,cnn1,cnn2,cnn3,cnn4
+clip02_n00,clip02,5,3,1,1,1,1,1,1,1
+clip02_n02,clip02,4,2,1,1,1,1,1,0,1
+clip02_n03,clip02,4,3,1,1,1,1,1,1,1
+clip02_n05,clip02,3,2,1,1,1,1,1,1,1
+clip02_n07,clip02,2,1,1,1,1,1,1,1,1
+clip03_n00,clip03,6,8,0,1,0,1,0,0,1
+clip03_n01,clip03,6,10,0,1,1,1,1,0,1
+clip03_n02,clip03,5,7,0,1,0,0,0,0,1
+clip03_n03,clip03,5,8,0,1,1,1,1,1,1
+clip03_n04,clip03,5,10,0,1,1,1,1,0,1
+clip03_n05,clip03,4,7,0,1,0,0,0,0,0
+clip03_n06,clip03,4,9,0,1,1,1,1,1,1
+clip03_n07,clip03,4,10,0,1,1,1,1,0,1
