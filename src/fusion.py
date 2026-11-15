@@ -3,7 +3,9 @@ from notes import detect_notes, clean_notes
 from tab import candidates, best_path
 from fretboard import load_homography, pixel_to_position
 from hands import make_detector, fingertips
-
+import pandas as pd
+from labels import load_positions
+from evaluate_tab import position_accuracy
 
 def frame_at(cap, t):
     """Return the video frame at time t (seconds), or None."""
@@ -50,9 +52,19 @@ def video_tab(clip_id, session):
             if frame is not None:
                 fingers += finger_positions(detector, frame, M)
         tab.append(video_choice(candidates(note["pitch"]), fingers) or fb)
-    return tab
+    return tab, fallback
 
 
 if __name__ == "__main__":
-    for clip_id in ["clip01", "clip02", "clip03"]:
-        print(clip_id, video_tab(clip_id, "s01"))
+    clips = pd.read_csv("data/clips.csv")
+    clips = clips[clips["session"].isin(["s01", "s02"])]
+    rows = []
+    for clip_id, session in zip(clips["clip_id"], clips["session"]):
+        expected = load_positions(f"data/labels/{clip_id}.csv")
+        tab, fallback = video_tab(clip_id, session)
+        rows.append({"clip": clip_id, "session": session, "expected": len(expected),
+                     "audio": position_accuracy(expected, fallback),
+                     "video": position_accuracy(expected, tab)})
+    df = pd.DataFrame(rows)
+    print(df.to_string(index=False))
+    print(df.groupby("session")[["expected", "audio", "video"]].sum())
