@@ -41,6 +41,7 @@ def video_choice(cands, fingers):
 def video_tab(clip_id, session):
     """Tab using audio for pitch and video for position (Viterbi as fallback)."""
     notes = clean_notes(detect_notes(f"data/audio/{clip_id}.wav"))
+    notes = [n for n in notes if candidates(n["pitch"])]   # drop notes no fret 0-12 can play
     fallback = best_path([n["pitch"] for n in notes])
     detector, M = make_detector(), load_homography(clip_id)
     cap = cv2.VideoCapture(f"data/raw/{clip_id}.mp4")
@@ -57,7 +58,7 @@ def video_tab(clip_id, session):
 
 if __name__ == "__main__":
     clips = pd.read_csv("data/clips.csv")
-    clips = clips[clips["session"].isin(["s01", "s02"])]
+    clips = clips[clips["session"].isin(["s01", "s02", 's03'])]
     rows = []
     for clip_id, session in zip(clips["clip_id"], clips["session"]):
         expected = load_positions(f"data/labels/{clip_id}.csv")
