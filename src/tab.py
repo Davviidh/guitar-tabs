@@ -19,21 +19,24 @@ def cost(prev, cur):
     else:
         move = abs(prev[1] - cur[1])
     return move + 0.1 * cur[1]
-def best_path(pitches):
+def best_path(pitches, extra=None):
+    if extra is None:
+        extra = [{} for _ in pitches] 
+
     steps = []
 
     first = {}
     for pos in candidates(pitches[0]):
-        first[pos] = (0.1 * pos[1], None)
+        first[pos] = (0.1 * pos[1] + extra[0].get(pos, 0), None)
     steps.append(first)
 
-    for pitch in pitches[1:]:
+    for i, pitch in enumerate(pitches[1:], start=1):
         prev_step = steps[-1]
         step = {}
         for cur in candidates(pitch):
             best_total,  best_prev = None, None
             for prev, (prev_total, _) in prev_step.items():
-                total = prev_total + cost(prev, cur)
+                total = prev_total + cost(prev, cur) + extra[i].get(cur, 0)
                 if best_total is None or total < best_total:
                     best_total, best_prev = total, prev
             step[cur] = (best_total, best_prev)

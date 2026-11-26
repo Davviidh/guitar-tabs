@@ -25,9 +25,9 @@ def finger_positions(detector, frame, M):
     return positions
 
 
-def video_choice(cands, fingers):
+def video_choice(cands, fingers, max_dist=1):
     """The audio candidate closest to a fingertip (at most 1 step away), or None."""
-    best, best_dist = None, 2
+    best, best_dist = None, max_dist + 1
     for s, f in cands:
         if f == 0:
             continue                          # open string: no finger to see
