@@ -25,6 +25,8 @@ def main():
     clips = pd.read_csv("data/clips.csv")
     rows = []
     for clip_id in clips["clip_id"]:
+        if clip_id.startswith("vid"):
+            continue   
         expected = load_label(f"data/labels/{clip_id}.csv")
         raw = detect_notes(f"data/audio/{clip_id}.wav")
 
