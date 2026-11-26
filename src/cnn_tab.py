@@ -13,9 +13,8 @@ from labels import load_positions
 from evaluate_tab import position_accuracy
                       
 OPEN_COST = -math.log(1 / 12)   
-OPEN_COST = 5.0        # chosen on s03 (2.5 picked opens too often); re-check on s04 with open strings
-WEIGHT = 30.0          # chosen on s03 (plateau 10-100)    # fret 0: the CNN has no opinion, so the cost of a pure guess
-
+OPEN_COST = 5.0     # chosen on s03 (2.5 picked open strings too often)
+WEIGHT = 30.0       # chosen on s03 (plateau 10-100)
 
 def load_cnn(path="models/fret_cnn.pt"):
     device = "mps" if torch.backends.mps.is_available() else "cpu"
@@ -68,18 +67,19 @@ def cnn_costs(clip_id, model, device):
     return [n["pitch"] for n in notes], raw
 
 
+SESSION = "s04"
+
 if __name__ == "__main__":
     model, device = load_cnn()
     clips = pd.read_csv("data/clips.csv")
-    clip_ids = clips[clips["session"] == "s03"]["clip_id"]
-    data = {c: cnn_costs(c, model, device) for c in clip_ids}     # run the CNN once per clip
-    for open_cost in (2.5, 5, 10):
-        for w in (10, 30, 100):
-            total = 0
-            for clip_id, (pitches, raw) in data.items():
-                extra = [{pos: w * (open_cost if pos[1] == 0 else c) for pos, c in r.items()}
-                         for r in raw]
-                expected = load_positions(f"data/labels/{clip_id}.csv")
-                total += position_accuracy(expected, best_path(pitches, extra))
-            print(f"open_cost {open_cost:>4}  weight {w:>3}: {total}/124")
-        print(f"weight {w:>3}: {total}/124")
+    rows = []
+    for clip_id in clips[clips["session"] == SESSION]["clip_id"]:
+        pitches, raw = cnn_costs(clip_id, model, device)
+        extra = [{pos: WEIGHT * c for pos, c in r.items()} for r in raw]
+        expected = load_positions(f"data/labels/{clip_id}.csv")
+        rows.append({"clip": clip_id, "expected": len(expected),
+                     "audio": position_accuracy(expected, best_path(pitches)),
+                     "cnn": position_accuracy(expected, best_path(pitches, extra))})
+    df = pd.DataFrame(rows)
+    print(df.to_string(index=False))
+    print(df[["expected", "audio", "cnn"]].sum())

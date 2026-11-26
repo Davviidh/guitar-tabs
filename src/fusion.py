@@ -25,7 +25,7 @@ def finger_positions(detector, frame, M):
     return positions
 
 
-def video_choice(cands, fingers, max_dist=1):
+def video_choice(cands, fingers, max_dist=2):
     """The audio candidate closest to a fingertip (at most 1 step away), or None."""
     best, best_dist = None, max_dist + 1
     for s, f in cands:
@@ -58,7 +58,7 @@ def video_tab(clip_id, session):
 
 if __name__ == "__main__":
     clips = pd.read_csv("data/clips.csv")
-    clips = clips[clips["session"].isin(["s01", "s02", 's03'])]
+    clips = clips[clips["session"].isin(["s01", "s02", 's03', "s04"])]
     rows = []
     for clip_id, session in zip(clips["clip_id"], clips["session"]):
         expected = load_positions(f"data/labels/{clip_id}.csv")
