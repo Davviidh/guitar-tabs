@@ -11,10 +11,14 @@ from dataset import flatten, OFFSETS
 from train import make_model, BASIC
 from labels import load_positions
 from evaluate_tab import position_accuracy
+from hands import make_detector
+from fusion import finger_positions, video_choice
                       
 OPEN_COST = -math.log(1 / 12)   
 OPEN_COST = 5.0     # chosen on s03 (2.5 picked open strings too often)
-WEIGHT = 30.0       # chosen on s03 (plateau 10-100)
+WEIGHT = 30.0              # chosen on s03 (plateau 10-100)
+OPEN_IF_FINGER = 10.0      # finger on a fretted candidate -> open string unlikely
+OPEN_IF_NO_FINGER = 0.0    # no finger on any fretted candidate -> open string is fine
 
 def load_cnn(path="models/fret_cnn.pt"):
     device = "mps" if torch.backends.mps.is_available() else "cpu"
@@ -53,29 +57,43 @@ def cnn_tab(clip_id, model, device):
     return best_path(pitches, extra), best_path(pitches)
 
 
-def cnn_costs(clip_id, model, device):
-    """Pitches of the detected notes, and the CNN cost of each candidate position."""
+def clip_data(clip_id, model, device, detector):
+    """Per note: pitch, CNN cost of each fretted candidate, and whether a finger is on one."""
     notes = clean_notes(detect_notes(f"data/audio/{clip_id}.wav"))
     notes = [n for n in notes if candidates(n["pitch"])]
     M = load_homography(clip_id)
     cap = cv2.VideoCapture(f"data/raw/{clip_id}.mp4")
-    raw = []
+    pitches, raw, has_finger = [], [], []
     for n in notes:
+        cands = candidates(n["pitch"])
         p = note_probs(model, device, cap, M, n["start"])
-        raw.append({(s, f): OPEN_COST if f == 0 else -math.log(p[f - 1].item() + 1e-6)
-                    for s, f in candidates(n["pitch"])})
-    return [n["pitch"] for n in notes], raw
+        fingers = []
+        for dt in OFFSETS:
+            frame = frame_at(cap, n["start"] + dt)
+            if frame is not None:
+                fingers += finger_positions(detector, frame, M)
+        pitches.append(n["pitch"])
+        raw.append({(s, f): -math.log(p[f - 1].item() + 1e-6) for s, f in cands if f > 0})
+        has_finger.append(video_choice(cands, fingers) is not None)
+    return pitches, raw, has_finger
 
 
 SESSION = "s04"
 
 if __name__ == "__main__":
     model, device = load_cnn()
+    detector = make_detector()
     clips = pd.read_csv("data/clips.csv")
     rows = []
     for clip_id in clips[clips["session"] == SESSION]["clip_id"]:
-        pitches, raw = cnn_costs(clip_id, model, device)
-        extra = [{pos: WEIGHT * c for pos, c in r.items()} for r in raw]
+        pitches, raw, has_finger = clip_data(clip_id, model, device, detector)
+        extra = []
+        for r, pitch, finger in zip(raw, pitches, has_finger):
+            e = {pos: WEIGHT * c for pos, c in r.items()}
+            for s, f in candidates(pitch):
+                if f == 0:
+                    e[(s, f)] = WEIGHT * (OPEN_IF_FINGER if finger else OPEN_IF_NO_FINGER)
+            extra.append(e)
         expected = load_positions(f"data/labels/{clip_id}.csv")
         rows.append({"clip": clip_id, "expected": len(expected),
                      "audio": position_accuracy(expected, best_path(pitches)),
