@@ -2,10 +2,11 @@ import cv2
 from notes import detect_notes, clean_notes
 from tab import candidates, best_path
 from fretboard import load_homography, pixel_to_position
-from hands import make_detector, fingertips
+from hands import make_detector, fingertips, neck_box
 import pandas as pd
 from labels import load_positions
 from evaluate_tab import position_accuracy
+
 
 def frame_at(cap, t):
     """Return the video frame at time t (seconds), or None."""
@@ -13,14 +14,21 @@ def frame_at(cap, t):
     ok, frame = cap.read()
     return frame if ok else None
 
-
 def finger_positions(detector, frame, M):
     """All (string, fret) positions that have a fingertip on them."""
+    positions = on_neck(fingertips(detector, frame), M)
+    if not positions:                               # fretting hand not found: look closer at the neck
+        positions = on_neck(fingertips(detector, frame, neck_box(M, frame.shape)), M)
+    return positions
+
+
+def on_neck(hands, M):
+    """Fingertip positions that land on the fretboard."""
     positions = []
-    for hand in fingertips(detector, frame):
+    for hand in hands:
         for px, py in hand.values():
             pos = pixel_to_position(px, py, M)
-            if pos is not None:               # strumming hand gives None, so it's skipped
+            if pos is not None:                     # strumming hand gives None, so it's skipped
                 positions.append(pos)
     return positions
 

@@ -17,8 +17,9 @@ BASIC = transforms.Compose([
     transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
 ])
 AUGMENT = transforms.Compose([
-    transforms.ColorJitter(brightness=0.3, contrast=0.3),            # random lighting
-    transforms.RandomAffine(degrees=2, translate=(0.02, 0.05)),      # tiny tilt/shift, less than a fret
+    transforms.ColorJitter(brightness=0.3, contrast=0.3),
+    transforms.RandomAffine(degrees=2, translate=(0.02, 0.05)),
+    transforms.RandomPerspective(distortion_scale=0.1, p=0.5),   # fake other camera angles
     transforms.ToTensor(),
     transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
 ])
