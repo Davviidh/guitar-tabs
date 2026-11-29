@@ -9,8 +9,8 @@ from hands import make_detector
 from fusion import frame_at, finger_positions, video_choice
 from train import FretDataset, BASIC, make_model, train
 
-TRAIN = ["s01", "s02", "s03", 's04']
-TEST = ["yt1"]     # later: ["s05"]
+TRAIN = ["s01", "s02", "s03", "s04"]
+TEST = ["s05", "yt2"]  
 SEEDS = range(5)
 
 

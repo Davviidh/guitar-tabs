@@ -66,7 +66,7 @@ def video_tab(clip_id, session):
 
 if __name__ == "__main__":
     clips = pd.read_csv("data/clips.csv")
-    clips = clips[clips["session"].isin(["s01", "s02", 's03', "s04"])]
+    clips = clips[clips["session"].isin(["s05", "yt2"])]
     rows = []
     for clip_id, session in zip(clips["clip_id"], clips["session"]):
         expected = load_positions(f"data/labels/{clip_id}.csv")
