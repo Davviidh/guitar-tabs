@@ -9,7 +9,7 @@ from hands import make_detector
 from fusion import frame_at, finger_positions, video_choice
 from train import FretDataset, BASIC, make_model, train
 
-TRAIN = ["s01", "s02", "s03", "s04"]
+TRAIN = ["s01", "s02", "s03", 's04']
 TEST = ["yt1"]     # later: ["s05"]
 SEEDS = range(5)
 
@@ -43,7 +43,7 @@ def mediapipe_picks(notes):
             frame = frame_at(caps[row.clip], t)
             if frame is not None:
                 fingers += finger_positions(detector, frame, Ms[row.clip])
-        picks.append(video_choice(row.cands, fingers) or lowest_fret(row.cands))
+        picks.append(video_choice(row.cands, fingers))      # None = no finger found
     return picks
 
 
@@ -72,9 +72,13 @@ if __name__ == "__main__":
     truth = list(zip(notes.string, notes.fret))
     score = lambda picks: [int(p == t) for p, t in zip(picks, truth)]
     notes["lowest"] = score([lowest_fret(c) for c in notes.cands])
-    notes["mediapipe"] = score(mediapipe_picks(notes))
+    vc = mediapipe_picks(notes)
+    notes["found"] = [int(v is not None) for v in vc]
+    notes["mediapipe"] = score([v or lowest_fret(c) for v, c in zip(vc, notes.cands)])
     for s in SEEDS:
-        notes[f"cnn{s}"] = score(cnn_picks(notes, s))
+        cnn = cnn_picks(notes, s)
+        notes[f"cnn{s}"] = score(cnn)
+        notes[f"combo{s}"] = score([v or p for v, p in zip(vc, cnn)])
     notes.drop(columns=["times", "cands"]).to_csv("data/compare.csv", index=False)
     n = len(notes)
     cnn = [int(notes[f"cnn{s}"].sum()) for s in SEEDS]
@@ -82,3 +86,6 @@ if __name__ == "__main__":
     print(f"lowest fret: {notes.lowest.sum()}/{n}")
     print(f"mediapipe:   {notes.mediapipe.sum()}/{n}")
     print(f"cnn:         {cnn} out of {n}, mean {sum(cnn) / len(cnn):.1f}")
+    combo = [int(notes[f"combo{s}"].sum()) for s in SEEDS]
+    print(f"finger found: {notes['found'].sum()}/{n}")
+    print(f"mediapipe+cnn: {combo} out of {n}, mean {sum(combo) / len(combo):.1f}")
