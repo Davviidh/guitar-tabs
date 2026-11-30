@@ -44,3 +44,16 @@ Frozen system for the results below: commit `2fe3c8d1`.
 
 - MediaPipe initially failed on a split-screen YouTube lesson (vid01): it only detected the picking hand. Fix: search a crop around the calibrated neck when no fingertip lands on the neck. vid01 went from 16/28 to 26/28. Own sessions went from 419 to 422 on s01–s04.
 - Validation (s04, low camera angle): audio 85/163 → MediaPipe 157/163; CNN 110.6/128 per note.
+
+## How to run
+
+```
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+mkdir -p models
+curl -L -o models/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+python src/app.py
+```
+Needs ffmpeg installed (`brew install ffmpeg`).
+
+![demo](docs/demo.png)

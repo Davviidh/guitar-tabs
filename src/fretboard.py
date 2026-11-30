@@ -34,6 +34,18 @@ def pixel_to_position(px, py, M):
     fret = max(1, math.ceil(-12 * math.log2(1 - x / (2 * WIDTH))))
     return string, fret
 
+def homography_from_corners(corners):
+    """3x3 matrix from the 4 clicked corners (nut low E, nut high E, 12th low E, 12th high E)."""
+    dst = np.float32([[0, NUT_INSET], [0, HEIGHT - NUT_INSET], [WIDTH, 0], [WIDTH, HEIGHT]])
+    return cv2.getPerspectiveTransform(np.float32(corners), dst)
+
+
+def load_homography(session):
+    """Return the 3x3 matrix that maps video pixels to the flat fretboard."""
+    with open(f"data/calibration/{session}.json") as f:
+        corners = json.load(f)["corners"]
+    return homography_from_corners(corners)
+
 if __name__ == "__main__":
     M = load_homography("s01")
 
