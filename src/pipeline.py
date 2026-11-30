@@ -8,6 +8,8 @@ from fretboard import homography_from_corners
 from hands import make_detector
 from fusion import frame_at, finger_positions, video_choice
 
+DETECTOR = make_detector()      # created once, on the main thread, reused for every request
+
 STRING_NAMES = {1: "e", 2: "B", 3: "G", 4: "D", 5: "A", 6: "E"}
 
 
@@ -20,7 +22,7 @@ def transcribe(video_path, corners):
         notes = clean_notes(detect_notes(wav))
     notes = [n for n in notes if candidates(n["pitch"])]       # playable on frets 0-12
     fallback = best_path([n["pitch"] for n in notes])
-    detector, M = make_detector(), homography_from_corners(corners)
+    detector, M = DETECTOR, homography_from_corners(corners)
     cap = cv2.VideoCapture(video_path)
     rows = []
     for note, fb in zip(notes, fallback):
@@ -31,6 +33,7 @@ def transcribe(video_path, corners):
                 fingers += finger_positions(detector, frame, M)
         s, f = video_choice(candidates(note["pitch"]), fingers) or fb
         rows.append((note["start"], s, f))
+    cap.release()
     return rows
 
 

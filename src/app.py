@@ -46,7 +46,7 @@ with gr.Blocks(title="Guitar tabs from video") as demo:
     base = gr.State(None)
     points = gr.State([])
     with gr.Row():
-        video = gr.Video(label="Guitar video")
+        video = gr.File(label="Guitar video", file_types=["video"], type="filepath")
         with gr.Column():
             t = gr.Number(value=3, label="Calibration frame (seconds)")
             frame_btn = gr.Button("Show frame")
@@ -61,4 +61,4 @@ with gr.Blocks(title="Guitar tabs from video") as demo:
     go.click(run, [video, points], [tab_out, table])
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.queue(default_concurrency_limit=1).launch()
